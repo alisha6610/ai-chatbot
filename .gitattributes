@@ -1,2 +1,59 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gemini Chatbot</title>
+ 
+ 
+</head>
+<body>
+  <h1>Simple AI Chatbot</h1>
+  <P>Ask me anything!</P>
+  <form onsubmit="getQueryAnswer(); return false;">
+    <input type="text" id="queryInput" placeholder="Enter your query">
+    <button type="submit">Click</button>
+  </form>
+
+  <div id="answer"></div>
+
+   <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+  <script src="./index.js" defer></script>
+</body>
+</html>
+
+
+async function getQueryAnswer() {
+  try {
+    const divRef = document.querySelector("#answer");
+    const queryInputRef = document.querySelector("#queryInput");
+    const query = queryInputRef.value;
+
+    const res = await axios.post(
+      "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
+      {
+        contents: [
+          {
+            parts: [
+              { text: query }
+            ]
+          }
+        ]
+      },
+      {
+        headers: {
+          "x-goog-api-key": "AIzaSyAwuuPUiBugXhVB2Ud9l2Q2mymvPXbFCGU", 
+          "Content-Type": "application/json",
+        },
+      }
+    );
+
+    const answer = res.data.candidates[0].content.parts[0].text;
+    divRef.innerHTML = answer;
+  } catch (err) {
+    console.error(err); 
+    alert("something went wrong");
+  }
+}
